@@ -1,68 +1,40 @@
-import React from 'react';
-import {
-    SafeAreaView,
-    ScrollView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    useColorScheme,
-    View,
-} from 'react-native';
+import React, { useEffect } from 'react';
+import { StatusBar } from 'react-native';
+import AppNavigator from './src/navigation/AppNavigator';
+import { initializePlugins } from './src/utils/PluginInitializer';
 
-import {
-    Colors,
-    DebugInstructions,
-    Header,
-    ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
-
+/**
+ * 智能家居React Native应用主组件
+ * 里程碑1：UI原型构建完成
+ * 里程碑2：Turbo Module集成完成
+ * 里程碑3：插件化架构完成
+ */
 function App(): React.JSX.Element {
-    const isDarkMode = useColorScheme() === 'dark';
-
-    const backgroundStyle = {
-        backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-    };
+    useEffect(() => {
+        // 应用启动时初始化插件系统
+        const initPlugins = async () => {
+            try {
+                console.log('[App] 开始初始化插件系统...');
+                await initializePlugins();
+                console.log('[App] 插件系统初始化完成');
+            } catch (error) {
+                console.error('[App] 插件系统初始化失败:', error);
+                // 插件系统初始化失败不应该阻止应用启动
+            }
+        };
+        
+        initPlugins();
+    }, []);
 
     return (
-        <SafeAreaView style={backgroundStyle}>
+        <>
             <StatusBar
-                barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-                backgroundColor={backgroundStyle.backgroundColor}
+                barStyle="dark-content"
+                backgroundColor="#FFFFFF"
             />
-            <ScrollView
-                contentInsetAdjustmentBehavior="automatic"
-                style={backgroundStyle}>
-                <Header />
-                <View
-                    style={{
-                        backgroundColor: isDarkMode
-                            ? Colors.black
-                            : Colors.white,
-                        padding: 24,
-                    }}>
-                    <Text style={styles.title}>Step One</Text>
-                    <Text>
-                        Edit <Text style={styles.bold}>App.tsx</Text> to
-                        change this screen and see your edits.
-                    </Text>
-                    <Text style={styles.title}>See your changes</Text>
-                    <ReloadInstructions />
-                    <Text style={styles.title}>Debug</Text>
-                    <DebugInstructions />
-                </View>
-            </ScrollView>
-        </SafeAreaView>
+            <AppNavigator />
+        </>
     );
 }
-
-const styles = StyleSheet.create({
-    title: {
-        fontSize: 24,
-        fontWeight: '600',
-    },
-    bold: {
-        fontWeight: '700',
-    },
-});
 
 export default App;
